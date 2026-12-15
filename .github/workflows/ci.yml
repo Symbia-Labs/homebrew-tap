@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - name: Style
+        run: brew style symbia-labs/tap
+      - name: Audit
+        run: brew audit --cask --strict --online symbia-labs/tap/symbia
+      - name: Install
+        run: brew install --cask symbia-labs/tap/symbia
