@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   cask:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: Homebrew/actions/setup-homebrew@main
@@ -24,3 +24,19 @@ jobs:
         run: brew audit --cask --strict --online symbia-labs/tap/symbia
       - name: Install
         run: brew install --cask symbia-labs/tap/symbia
+
+  # The one check a branch rule asks for, under the same name in every repo. It always
+  # reports, so a change that skips the jobs above can still merge.
+  passed:
+    name: CI passed
+    if: always()
+    needs: [cask]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: No job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure*|*cancelled*) exit 1 ;; esac
